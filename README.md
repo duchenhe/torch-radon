@@ -1,9 +1,3 @@
-`carterbox/torch-radon` is a fork of `matteo-ronchetti/torch-radon` with some
-modules removed (shearlets, reconstruction) and the build system replaced with
-the extension system from PyTorch. This fork is maintained separately because
-the upstream project is unmaintained. If the upstream project becomes active
-again, this fork will attempt to merge its improvements upstream.
-
 # TorchRadon: Fast Differentiable Routines for Computed Tomography
 
 TorchRadon is a PyTorch extension written in CUDA that implements
@@ -32,6 +26,35 @@ Implemented operations:
  - 3D Cone Beam projections
  - FDK reconstruction for circular Cone Beam CT
 
+
+## Install from source
+
+Source builds require a local CUDA toolkit whose version matches the CUDA
+version used by your PyTorch installation. Check the PyTorch CUDA version first:
+
+```bash
+python - <<'PY'
+import torch
+print(torch.__version__)
+print(torch.version.cuda)
+PY
+```
+
+Then select the matching CUDA toolkit and install without build isolation, so
+the extension is compiled against the PyTorch package in your active
+environment:
+
+```bash
+git clone https://github.com/duchenhe/torch-radon.git
+cd torch-radon
+
+# Example for PyTorch built with CUDA 12.4:
+export CUDA_HOME=/usr/local/cuda-12.4
+export PATH="$CUDA_HOME/bin:$PATH"
+
+python -m pip install --no-build-isolation -e .
+```
+
 ## Cone Beam FDK
 
 `ConeBeam` provides an FDK helper for circular cone-beam geometries:
@@ -57,58 +80,6 @@ reconstruction = radon.fdk(projections, filter_name="ramp", v_chunk_size=32)
 The cone-beam filter is applied along the detector-u axis. `v_chunk_size`
 controls detector-v chunking during filtering, reducing FFT peak memory while
 preserving numerical equivalence with full-volume filtering.
-
-## Speed
-
-TorchRadon is much faster than competing libraries:
-
-![benchmark](https://raw.githubusercontent.com/matteo-ronchetti/tomography-benchmarks/master/figures/tesla_t4_barplot.png)
-
-See the [Tomography Benchmarks
-repository](https://github.com/matteo-ronchetti/tomography-benchmarks) for more
-detailed benchmarks.
-
-## Installation
-
-Currently only Linux is supported. Windows not supported mainly because there not yet a Windows package for PyTorch on the conda-forge channel.
-
-## Install via the Conda package manager and the conda-forge channel
-
-Please read about how to setup and use the conda package manager before attempting the following command.
-
-```bash
-conda install --channel conda-forge carterbox-torch-radon
-```
-
-No PYPI packages will be provided because pip was not designed for mixed-language software distribution.
-
-## Install from source
-
-Source builds require a local CUDA toolkit whose version matches the CUDA
-version used by your PyTorch installation. Check the PyTorch CUDA version first:
-
-```bash
-python - <<'PY'
-import torch
-print(torch.__version__)
-print(torch.version.cuda)
-PY
-```
-
-Then select the matching CUDA toolkit and install without build isolation, so
-the extension is compiled against the PyTorch package in your active
-environment:
-
-```bash
-git clone https://github.com/carterbox/torch-radon.git
-cd torch-radon
-
-# Example for PyTorch built with CUDA 12.4:
-export CUDA_HOME=/usr/local/cuda-12.4
-export PATH="$CUDA_HOME/bin:$PATH"
-
-python -m pip install --no-build-isolation -e .
-```
 
 ## Cite
 
